@@ -173,3 +173,18 @@
   .mod-chip b { font-size: 11px; }
   .mod-chip small { font-size: 7px; max-width: 200px; }
 }
+
+/* Daily challenge card (start screen) — compact, sits under START */
+.daily-card { width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; cursor: pointer;
+  text-align: left; color: #fff; border: 1px solid color-mix(in srgb, var(--c2) 55%, transparent);
+  background: rgba(10, 4, 30, .55); box-shadow: 0 0 10px color-mix(in srgb, var(--c2) 22%, transparent);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.daily-card:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+.daily-card .dc-row { display: flex; align-items: center; justify-content: space-between; font-size: 10px; letter-spacing: .14em; color: var(--c2); }
+.daily-card .dc-row b { font-weight: 700; }
+.daily-card .dc-row i { font-style: normal; opacity: .8; }
+.daily-card #daily-goal { font-size: 13px; font-weight: 700; letter-spacing: .03em; }
+.daily-card #daily-status { font-size: 10px; letter-spacing: .06em; color: var(--c1); opacity: .85; }
+.daily-card #daily-status[data-state="done"] { color: #3bff8a; opacity: 1; }
+.daily-card.is-done { border-color: rgba(59,255,138,.55); }
+@media (max-height: 720px) { .daily-card { padding: 6px 10px; } .daily-card #daily-goal { font-size: 12px; } }

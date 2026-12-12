@@ -13,6 +13,7 @@ import {
 } from './config.js';
 import './strings.js?v=1.2.3c';
 import { FuseGame, makeRng } from './logic.js?v=1.2.3d';
+import { createDaily, DAILY_ENABLED, goalText, seedFor, evaluate } from './daily.js?v=1.0.0';
 import { aiChoose } from './ai.js';
 import { BoardView, cellPos } from './board.js';
 import { FuseAudio } from './audio.js?v=1.2.3k';
@@ -21,6 +22,11 @@ import { ComboAura, MergeHint, slideTrail } from './polish.js';
 
 const $ = (id) => document.getElementById(id);
 const store = createStore(GAME_ID);
+const dailyStore = {
+  getItem: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  setItem: (k, v) => { try { localStorage.setItem(k, v); } catch { /* blocked */ } },
+};
+const daily = createDaily(dailyStore);
 if (flags.reset) store.clear();
 const ui = new CyberUI({ screens: ['start', 'pause', 'over'] });
 
@@ -61,6 +67,7 @@ const S = {
   bestTile: store.getNum('bestTile', 0),
   aiT: 0, overT: 0, t: 0,
   newRecord: false,
+  daily: false, dailyDone: false,
   pulseArm: 0,
   lastDir: 'up',
 };
@@ -68,7 +75,7 @@ window.__fuse = S;
 
 function snapshotFull() { return S.game.snapshot(); }
 function saveRun() {
-  if (S.demo || S.state === 'attract') return;
+  if (S.demo || S.state === 'attract' || S.daily) return;
   if (S.game.over) { store.remove('save'); return; }
   store.setJSON('save', { v: 2, snap: snapshotFull(), history: S.history, undo: S.undo, zone: S.zone, mod: S.mod });
 }
@@ -125,7 +132,23 @@ function updateHUD(bump = false) {
   if (bump) ui.bump('hud-score');
 }
 
+function paintDaily() {
+  const card = $('btn-daily');
+  if (!card || !DAILY_ENABLED) return;
+  const s = daily.state();
+  const [, m, d] = s.date.split('-');
+  const dt = $('daily-date'); if (dt) dt.textContent = `${Number(m)}/${Number(d)}`;
+  const gl = $('daily-goal'); if (gl) gl.textContent = goalText(s.goal, t);
+  const st = $('daily-status');
+  if (st) {
+    st.textContent = daily.statusText(t, s);
+    st.dataset.state = s.done ? 'done' : s.attempts ? 'tried' : 'new';
+  }
+  card.classList.toggle('is-done', !!s.done);
+}
+
 function refreshStart() {
+  paintDaily();
   const s = loadRun();
   $('btn-continue').classList.toggle('hidden', !s);
   if (s) ui.setText('continue-sub', t('continueS', { score: s.snap.score.toLocaleString('en-US') }));
@@ -168,6 +191,18 @@ function showAttract() {
   S.zone = 1; S.mod = null; theme.set(1); S.game.setSurge(false); S.game.clearLock();
   paintModChip();
   refreshStart(); setState('attract'); audio.unduckMusic(); audio.stopAmbient();
+}
+
+function startDaily() {
+  if (!DAILY_ENABLED) return;
+  audio.init();
+  const s = daily.state();
+  const scored = daily.begin();
+  S.daily = true; S.dailyDone = !!s.done;
+  S.game = new FuseGame({ rng: makeRng(seedFor(s.date)) });
+  beginRun(false);
+  paintDaily();
+  if (!scored) ui.toast(t('dailyPractice'), 1700);
 }
 
 function beginRun(resume) {
@@ -276,6 +311,13 @@ function doMove(d, game = S.game, live = true, { pulse = false } = {}) {
   const z = zoneForTile(game.maxTile);
   if (z > S.zone) { S.zone = z; reachMilestone(game.maxTile); }
   updateHUD(rec.gained > 0);
+  if (S.daily && !S.dailyDone) {
+    const ds = daily.state();
+    if (evaluate(S.game, ds.goal).done) {
+      S.dailyDone = true; daily.finish(S.game); paintDaily();
+      audio.confirm(); ui.toast(t('dailyCleared'), 1900);
+    }
+  }
   if (store.submitBest(game.score)) {}
   if (game.maxTile > S.bestTile) { S.bestTile = game.maxTile; store.setNum('bestTile', S.bestTile); }
   const empty = game.empty().length;
@@ -363,6 +405,7 @@ function gameOver() {
     ui.flash('rgba(255,40,90,0.35)', 600); Platform.haptic('error');
     if (S.demo) { setTimeout(() => S.demo && beginRun(false), 2600); return; }
     store.remove('save');
+    if (S.daily) { daily.finish(S.game); paintDaily(); }
     ui.setText('over-score', S.game.score.toLocaleString('en-US'));
     ui.setText('over-tile', fmt(S.game.maxTile));
     ui.setText('over-moves', S.game.moves);
@@ -531,12 +574,13 @@ window.addEventListener('keydown', (e) => {
 });
 
 function toggleMute() { audio.init(); const m = audio.toggleMute(); ui.setMuted(m); if (m) audio.stopAmbient(); }
-ui.on('btn-start', () => { audio.init(); beginRun(false); });
+ui.on('btn-start', () => { audio.init(); S.daily = false; S.dailyDone = false; beginRun(false); });
+ui.on('btn-daily', startDaily);
 const __hub = readHub();
 if (shouldShowArcadeMenu(__hub)) { const b = document.getElementById('btn-arcade-menu'); if (b) b.classList.remove('hidden'); }
 ui.on('btn-arcade-menu', () => { try { audio.back(); } catch {} returnToHub({ gameId: 'data-fuse', openStore: false }); });
 
-ui.on('btn-continue', () => { audio.init(); beginRun(true); });
+ui.on('btn-continue', () => { audio.init(); S.daily = false; S.dailyDone = false; beginRun(true); });
 ui.on('btn-resume', resume);
 ui.on('btn-quit', toMenu);
 ui.on('btn-pause', pause);
