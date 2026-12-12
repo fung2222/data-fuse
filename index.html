@@ -30,6 +30,7 @@
   <div class="hud-panel hud-left">
     <div class="stat"><div class="label" data-i18n="score"></div><div class="value big" id="hud-score">0</div></div>
     <div class="stat"><div class="label" data-i18n="best"></div><div class="value" id="hud-best">0</div></div>
+    <div class="stat daily-stat hidden" id="hud-daily"><div class="label">DAILY</div><div class="value" id="hud-daily-goal">-</div></div>
   </div>
   <div class="hud-panel hud-right">
     <div class="stat"><div class="label" data-i18n="zone"></div><div class="value big" id="hud-zone">1</div></div>
@@ -120,6 +121,7 @@
     <h2 class="title2 glitch danger" data-text="系統飽和" data-i18n="over">系統飽和</h2>
     <div class="title-en" data-i18n="overS"></div>
     <div id="newrecord" class="newrecord hidden" data-i18n="kit.newRecord"></div>
+    <div id="over-daily" class="over-daily hidden"></div>
     <div class="results">
       <div><span data-i18n="score"></span><b id="over-score">0</b></div>
       <div><span data-i18n="bestTileRun"></span><b id="over-tile">0</b></div>
@@ -132,6 +134,6 @@
   </div>
 </div>
 
-<script type="module" src="./js/main.js?v=1.2.4"></script>
+<script type="module" src="./js/main.js?v=1.2.5"></script>
 </body>
 </html>

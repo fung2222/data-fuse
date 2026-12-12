@@ -188,3 +188,11 @@
 .daily-card #daily-status[data-state="done"] { color: #3bff8a; opacity: 1; }
 .daily-card.is-done { border-color: rgba(59,255,138,.55); }
 @media (max-height: 720px) { .daily-card { padding: 6px 10px; } .daily-card #daily-goal { font-size: 12px; } }
+
+/* Daily challenge — HUD + result line */
+.daily-stat .value { color: #3bff8a; font-size: 12px; letter-spacing: 0; white-space: nowrap; }
+.daily-stat[data-state="done"] .value { color: #3bff8a; }
+.daily-stat[data-state="live"] .value { color: #fff; }
+.over-daily { margin: 10px 0 2px; padding: 8px 10px; font-size: 12px; letter-spacing: .04em; line-height: 1.45;
+  border-left: 2px solid #3bff8a; background: rgba(59, 255, 138, .07); color: #eafff2; text-align: left; }
+.over-daily[data-state="miss"] { border-left-color: rgba(255, 90, 120, .8); background: rgba(255, 90, 120, .07); color: #ffe6ea; }

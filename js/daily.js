@@ -42,6 +42,13 @@ export function goalFor(key) {
   return DAILY_GOALS[wd];
 }
 
+/** Compact goal for the HUD (space is tight). */
+export function goalShort(goal) {
+  if (goal.type === 'score') return goal.target.toLocaleString('en-US');
+  if (goal.type === 'tile') return String(goal.target);
+  return `${goal.target}/${goal.moves}`;
+}
+
 export function goalText(goal, t) {
   if (goal.type === 'score') return t('dailyGoalScore', { n: goal.target.toLocaleString('en-US') });
   if (goal.type === 'tile') return t('dailyGoalTile', { n: goal.target });

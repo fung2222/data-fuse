@@ -13,7 +13,7 @@ import {
 } from './config.js';
 import './strings.js?v=1.2.3c';
 import { FuseGame, makeRng } from './logic.js?v=1.2.3d';
-import { createDaily, DAILY_ENABLED, goalText, seedFor, evaluate } from './daily.js?v=1.0.0';
+import { createDaily, DAILY_ENABLED, goalText, goalShort, seedFor, evaluate } from './daily.js?v=1.0.1';
 import { aiChoose } from './ai.js';
 import { BoardView, cellPos } from './board.js';
 import { FuseAudio } from './audio.js?v=1.2.3k';
@@ -75,9 +75,10 @@ window.__fuse = S;
 
 function snapshotFull() { return S.game.snapshot(); }
 function saveRun() {
-  if (S.demo || S.state === 'attract' || S.daily) return;
+  if (S.demo || S.state === 'attract') return;
   if (S.game.over) { store.remove('save'); return; }
-  store.setJSON('save', { v: 2, snap: snapshotFull(), history: S.history, undo: S.undo, zone: S.zone, mod: S.mod });
+  const tag = S.daily ? { daily: true, date: daily.state().date } : {};
+  store.setJSON('save', { v: 2, snap: snapshotFull(), history: S.history, undo: S.undo, zone: S.zone, mod: S.mod, ...tag });
 }
 function loadRun() {
   const s = store.getJSON('save');
@@ -132,6 +133,17 @@ function updateHUD(bump = false) {
   if (bump) ui.bump('hud-score');
 }
 
+function paintDailyHud() {
+  const wrap = $('hud-daily');
+  if (!wrap) return;
+  if (!S.daily) { wrap.classList.add('hidden'); return; }
+  const st = daily.state();
+  wrap.classList.remove('hidden');
+  wrap.dataset.state = st.done ? 'done' : 'live';
+  const v = $('hud-daily-goal');
+  if (v) { v.textContent = goalShort(st.goal); v.title = goalText(st.goal, t); }
+}
+
 function paintDaily() {
   const card = $('btn-daily');
   if (!card || !DAILY_ENABLED) return;
@@ -149,6 +161,8 @@ function paintDaily() {
 
 function refreshStart() {
   paintDaily();
+  const s0 = loadRun();
+  if (s0 && s0.daily && s0.date !== daily.key()) store.remove('save');
   const s = loadRun();
   $('btn-continue').classList.toggle('hidden', !s);
   if (s) ui.setText('continue-sub', t('continueS', { score: s.snap.score.toLocaleString('en-US') }));
@@ -193,6 +207,14 @@ function showAttract() {
   refreshStart(); setState('attract'); audio.unduckMusic(); audio.stopAmbient();
 }
 
+function resumeDaily(saved) {
+  const st = daily.state();
+  S.daily = true; S.dailyDone = !!st.done;
+  S.game = new FuseGame({ rng: makeRng(seedFor(st.date)) });
+  beginRun(true);
+  paintDaily(); paintDailyHud();
+}
+
 function startDaily() {
   if (!DAILY_ENABLED) return;
   audio.init();
@@ -201,7 +223,7 @@ function startDaily() {
   S.daily = true; S.dailyDone = !!s.done;
   S.game = new FuseGame({ rng: makeRng(seedFor(s.date)) });
   beginRun(false);
-  paintDaily();
+  paintDaily(); paintDailyHud();
   if (!scored) ui.toast(t('dailyPractice'), 1700);
 }
 
@@ -405,7 +427,20 @@ function gameOver() {
     ui.flash('rgba(255,40,90,0.35)', 600); Platform.haptic('error');
     if (S.demo) { setTimeout(() => S.demo && beginRun(false), 2600); return; }
     store.remove('save');
-    if (S.daily) { daily.finish(S.game); paintDaily(); }
+    const overDaily = $('over-daily');
+    if (S.daily) {
+      const st = daily.finish(S.game);
+      paintDaily();
+      if (overDaily) {
+        overDaily.classList.remove('hidden');
+        overDaily.dataset.state = st.done ? 'done' : 'miss';
+        overDaily.textContent = st.done
+          ? t('dailyOverDone', { n: st.streak })
+          : (!st.finished ? t('dailyOverPractice') : t('dailyOverMiss', { goal: goalText(st.goal, t) }));
+      }
+    } else if (overDaily) {
+      overDaily.classList.add('hidden');
+    }
     ui.setText('over-score', S.game.score.toLocaleString('en-US'));
     ui.setText('over-tile', fmt(S.game.maxTile));
     ui.setText('over-moves', S.game.moves);
@@ -487,7 +522,13 @@ async function retry() {
   if (S.state !== 'over') return;
   audio.click();
   await ads.naturalBreak('gameover');
+  if (S.daily) {
+    const st = daily.state();
+    S.game = new FuseGame({ rng: makeRng(seedFor(st.date)) });
+    S.dailyDone = !!st.done;
+  }
   beginRun(false);
+  if (S.daily) paintDailyHud();
 }
 async function overToMenu() { if (S.state !== 'over') return; await ads.naturalBreak('gameover'); showAttract(); }
 
@@ -580,7 +621,12 @@ const __hub = readHub();
 if (shouldShowArcadeMenu(__hub)) { const b = document.getElementById('btn-arcade-menu'); if (b) b.classList.remove('hidden'); }
 ui.on('btn-arcade-menu', () => { try { audio.back(); } catch {} returnToHub({ gameId: 'data-fuse', openStore: false }); });
 
-ui.on('btn-continue', () => { audio.init(); S.daily = false; S.dailyDone = false; beginRun(true); });
+ui.on('btn-continue', () => {
+  audio.init();
+  const s = loadRun();
+  if (s && s.daily && s.date === daily.key()) { resumeDaily(s); return; }
+  S.daily = false; S.dailyDone = false; beginRun(true);
+});
 ui.on('btn-resume', resume);
 ui.on('btn-quit', toMenu);
 ui.on('btn-pause', pause);
