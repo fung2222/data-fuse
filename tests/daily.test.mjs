@@ -1,7 +1,7 @@
 // Daily challenge core tests — node --test tests/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dateKey, seedFor, goalFor, evaluate, createDaily, goalShort, DAILY_KEY } from '../js/daily.js';
+import { dateKey, seedFor, goalFor, evaluate, createDaily, goalShort, DAILY_GOALS, DAILY_KEY } from '../js/daily.js';
 import { FuseGame, makeRng } from '../js/logic.js';
 
 function fakeStorage(init = {}) {
@@ -41,6 +41,12 @@ test('goal rotates on a fixed weekday table', () => {
   assert.equal(goalFor('2026-12-12').id, 'sat-tile');
   assert.equal(goalFor('2026-12-13').id, 'sun-score');
   assert.equal(goalFor('2026-12-14').id, 'mon-tile');
+});
+
+test('score goals stay in the tuned range (800, not 6,000)', () => {
+  for (const g of DAILY_GOALS) {
+    if (g.type === 'score') assert.ok(g.target <= 2000, `${g.id} target ${g.target} is too high for this game`);
+  }
 });
 
 test('HUD goal labels stay short enough not to clip', () => {

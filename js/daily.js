@@ -26,11 +26,11 @@ export function seedFor(key) {
 
 // Seven goals, indexed by weekday (0 = Sunday). Fixed table: players learn the rhythm.
 export const DAILY_GOALS = [
-  { id: 'sun-score', type: 'score', target: 6000 },
+  { id: 'sun-score', type: 'score', target: 800 },
   { id: 'mon-tile', type: 'tile', target: 256 },
   { id: 'tue-moves', type: 'movesTile', target: 128, moves: 18 },
   { id: 'wed-tile', type: 'tile', target: 512 },
-  { id: 'thu-score', type: 'score', target: 10000 },
+  { id: 'thu-score', type: 'score', target: 800 },
   { id: 'fri-moves', type: 'movesTile', target: 256, moves: 30 },
   { id: 'sat-tile', type: 'tile', target: 384 },
 ];
