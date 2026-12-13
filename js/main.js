@@ -10,15 +10,15 @@ import {
   GAME_ID, SIZE, UNDO_DEPTH, UNDO_FREE, UNDO_REWARD, MILESTONES, AI_DEMO_INTERVAL, AI_ATTRACT_INTERVAL, AI_DEPTH,
   BOARD_Y, BOARD_HALF, ADS, colorOf, tierOf, zoneForTile, nextMilestone, prevMilestone, fourChanceFor,
   modifierFor, SURGE_UNDO_BONUS, PULSE_HOLD_MS, T_ECHO_SPAWN,
-} from './config.js?v=1.2.7';
-import './strings.js?v=1.2.7';
-import { FuseGame, makeRng } from './logic.js?v=1.2.7';
-import { createDaily, DAILY_ENABLED, goalText, goalShort, seedFor, evaluate } from './daily.js?v=1.2.7';
-import { aiChoose } from './ai.js?v=1.2.7';
-import { BoardView, cellPos } from './board.js?v=1.2.7';
-import { FuseAudio } from './audio.js?v=1.2.7';
-import { loadFonts, fmt } from './labels.js?v=1.2.7';
-import { ComboAura, MergeHint, slideTrail } from './polish.js?v=1.2.7';
+} from './config.js?v=1.2.8';
+import './strings.js?v=1.2.8';
+import { FuseGame, makeRng } from './logic.js?v=1.2.8';
+import { createDaily, DAILY_ENABLED, goalText, goalShort, seedFor, evaluate } from './daily.js?v=1.2.8';
+import { aiChoose } from './ai.js?v=1.2.8';
+import { BoardView, cellPos } from './board.js?v=1.2.8';
+import { FuseAudio } from './audio.js?v=1.2.8';
+import { loadFonts, fmt } from './labels.js?v=1.2.8';
+import { ComboAura, MergeHint, slideTrail } from './polish.js?v=1.2.8';
 
 const $ = (id) => document.getElementById(id);
 const store = createStore(GAME_ID);
@@ -153,7 +153,7 @@ function paintDaily() {
   const gl = $('daily-goal'); if (gl) gl.textContent = goalText(s.goal, t);
   const st = $('daily-status');
   if (st) {
-    st.textContent = daily.statusText(t, s);
+    st.textContent = s.done && s.streak > 0 ? t('dailyDoneStreak', { n: s.streak }) : daily.statusText(t, s);
     st.dataset.state = s.done ? 'done' : s.attempts ? 'tried' : 'new';
   }
   card.classList.toggle('is-done', !!s.done);

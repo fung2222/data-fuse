@@ -16,6 +16,7 @@ i18n.add({
   dailyPlaying: ['進行中', 'IN PROGRESS'],
   dailyTryAgain: ['今日已計分 · 練習', 'SCORED · PRACTICE'],
   dailyDone: ['已達標', 'CLEARED'],
+  dailyDoneStreak: ['已達標 · 連續 {n} 日', 'CLEARED - {n} DAY STREAK'],
   dailyPractice: ['今日已計分，呢局係練習', 'Today already scored - practice run'],
   dailyCleared: ['今日挑戰達標！', 'DAILY CHALLENGE CLEARED!'],
   dailyOverDone: ['今日挑戰達標 · 連續 {n} 日', 'DAILY CLEARED - {n}-DAY STREAK'],
