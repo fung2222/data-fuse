@@ -1,5 +1,6 @@
 // Daily challenge core tests — node --test tests/
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { dateKey, seedFor, goalFor, evaluate, createDaily, goalShort, DAILY_GOALS, DAILY_KEY } from '../js/daily.js';
 import { FuseGame, makeRng } from '../js/logic.js';
@@ -125,4 +126,32 @@ test('status text reflects state', () => {
   d2.begin();
   d2.finish({ score: 1, maxTile: 4, moves: 3 });
   assert.match(d2.statusText(t), /dailyTryAgain/);
+});
+
+test('cache-busting versions stay in sync (index main.js == every local import)', () => {
+  const idx = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const main = idx.match(/js\/main\.js\?v=([0-9.a-z]+)/);
+  assert.ok(main, 'index.html must version main.js');
+  const src = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
+  const imports = [...src.matchAll(/from '\.\/([\w./-]+\.js)(\?v=([^']+))?'/g)];
+  assert.ok(imports.length >= 5);
+  for (const m of imports) {
+    assert.equal(m[3], main[1], `${m[1]} must use ?v=${main[1]} (got ${m[3]})`);
+  }
+});
+
+test('a finished run that already beat a retuned goal is granted the badge', () => {
+  // Sunday = score day (800). Simulate a record finished under the old 6,000 target.
+  const s = fakeStorage({
+    [DAILY_KEY]: JSON.stringify({
+      v: 1, date: '2026-12-13', attempts: 1, finished: true, done: false,
+      bestScore: 824, bestTile: 128, streak: 0, bestStreak: 0, lastDoneDate: null,
+    }),
+  });
+  const d = createDaily(s, () => new Date(2026, 11, 13, 10));
+  const st = d.state();
+  assert.equal(st.goal.target, 800);
+  assert.equal(st.done, true);
+  assert.equal(st.badge, '2026-12-13');
+  assert.equal(st.streak, 1);
 });

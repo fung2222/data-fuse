@@ -10,15 +10,15 @@ import {
   GAME_ID, SIZE, UNDO_DEPTH, UNDO_FREE, UNDO_REWARD, MILESTONES, AI_DEMO_INTERVAL, AI_ATTRACT_INTERVAL, AI_DEPTH,
   BOARD_Y, BOARD_HALF, ADS, colorOf, tierOf, zoneForTile, nextMilestone, prevMilestone, fourChanceFor,
   modifierFor, SURGE_UNDO_BONUS, PULSE_HOLD_MS, T_ECHO_SPAWN,
-} from './config.js';
-import './strings.js?v=1.2.3c';
-import { FuseGame, makeRng } from './logic.js?v=1.2.3d';
-import { createDaily, DAILY_ENABLED, goalText, goalShort, seedFor, evaluate } from './daily.js?v=1.0.1';
-import { aiChoose } from './ai.js';
-import { BoardView, cellPos } from './board.js';
-import { FuseAudio } from './audio.js?v=1.2.3k';
-import { loadFonts, fmt } from './labels.js';
-import { ComboAura, MergeHint, slideTrail } from './polish.js';
+} from './config.js?v=1.2.7';
+import './strings.js?v=1.2.7';
+import { FuseGame, makeRng } from './logic.js?v=1.2.7';
+import { createDaily, DAILY_ENABLED, goalText, goalShort, seedFor, evaluate } from './daily.js?v=1.2.7';
+import { aiChoose } from './ai.js?v=1.2.7';
+import { BoardView, cellPos } from './board.js?v=1.2.7';
+import { FuseAudio } from './audio.js?v=1.2.7';
+import { loadFonts, fmt } from './labels.js?v=1.2.7';
+import { ComboAura, MergeHint, slideTrail } from './polish.js?v=1.2.7';
 
 const $ = (id) => document.getElementById(id);
 const store = createStore(GAME_ID);

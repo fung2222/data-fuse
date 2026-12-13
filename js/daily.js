@@ -114,6 +114,16 @@ export function createDaily(storage, now = () => new Date()) {
     state() {
       const key = dateKey(now());
       const { state: s, existed } = read();
+      const grant = !s.done && s.finished && s.goal.type !== 'movesTile'
+        && (s.goal.type === 'score' ? s.bestScore >= s.goal.target : s.bestTile >= s.goal.target);
+      if (grant) {
+        const g = {
+          ...s, done: true, badge: key,
+          streak: s.lastDoneDate && s.lastDoneDate !== key ? s.streak + 1 : (s.lastDoneDate === key ? s.streak : 1),
+        };
+        g.bestStreak = Math.max(g.bestStreak, g.streak); g.lastDoneDate = key;
+        write(g); return g;
+      }
       if (!existed || s.date !== key) {
         const carry = { streak: s.streak, bestStreak: s.bestStreak, lastDoneDate: s.lastDoneDate };
         const fresh = { ...empty(key), ...carry };
